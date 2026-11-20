@@ -1,0 +1,11 @@
+# unpacked input data (the repository holds data.tar.xz)
+/data/
+# results of the runs
+/output/
+gurobi_log.txt
+pruned_weights.xlsx
+*.out
+# Python
+.venv/
+__pycache__/
+*.py[cod]

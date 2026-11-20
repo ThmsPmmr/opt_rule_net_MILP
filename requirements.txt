@@ -1,0 +1,7 @@
+# Python >= 3.11 (the experiments of the paper: Python 3.13.3)
+gurobipy==12.0.3          # needs a Gurobi licence - free for academic use: https://www.gurobi.com/academia/
+numpy==2.3.2
+pandas==2.3.2
+scipy==1.16.1
+# RIPPER (Pypper): the number of rules per class and the warm start
+pyrulearn @ git+https://github.com/FAW-JKU/pyrulearn.git@v0.6.0
