@@ -1,7 +1,7 @@
 # unpacked input data (the repository holds data.tar.xz)
 /data/
-# results of the runs
-/output/
+# results of the runs (the logs contain the Gurobi licence ID)
+/results/
 gurobi_log.txt
 pruned_weights.xlsx
 *.out
