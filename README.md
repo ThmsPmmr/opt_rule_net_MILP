@@ -65,7 +65,7 @@ seeds, with its standard deviation over the seeds: the `Milp` and SD columns of 
 | Table: binary datasets | `./run.sh breast`, `car-evaluation`, `kr-vs-kp`, `monk-1`, `monk-2`, `monk-3`, `mushroom`, `tic-tac-toe`, `vote`, `compas`, `sick`, `titanic` | as in the table (30 to 7200 s), set by `run.sh` |
 | Table: multiclass datasets | `./run.sh anneal`, `balance-scale`, `cmc`, `soybean`, `vehicle`, `vowel` | as in the table (300 to 7200 s) |
 | Table: basic vs. advanced MILP | `./run.sh d01 --model basic --time_limit 120`, … for `d01`–`d20`, the models `basic`, `advanced`, `aggregated`, `sparse` and the time limits 120 and 300 | 120 or 300 s |
-| Table and figures: RIPPER initialization and variable reduction | `./run.sh adult --time_limit 300 --cold_start` (row "No"), `./run.sh adult --time_limit 300 --warm_start_dropout 0.9`, `./run.sh waveform …`, for the time limits 300, 600, 900, 1800, 3600, 7200 and the dropout rates 0, 0.5, 0.7, 0.9 | 300 to 7200 s |
+| Table and figures: RIPPER initialization and variable reduction | `./run.sh adult --time_limit 300 --cold_start` (row "No"), `./run.sh adult --time_limit 300 --warm_start_dropout 0.9`, `./run.sh waveform …`, for the time limits 300, 600, 900, 1800, 3600, 7200 (adult also 14400) and the dropout rates 0, 0.3, 0.5, 0.7, 0.9 | 300 to 14400 s |
 
 For example, the whole binary table and the comparison of the formulations:
 
@@ -81,6 +81,9 @@ done; done; done
 A dataset takes at most time limit × 100 CPU seconds (e.g. breast: 8.3 CPU hours); many runs finish earlier when
 Gurobi proves optimality. `--seeds 1` runs only seed 111. Since the runs stop at a time limit, the solutions depend on
 the speed of the machine, and the results can differ slightly from the paper (an AMD EPYC 7543, one core per run).
+For waveform with the dropout rate 0.3, the paper reports for 300 to 3600 s the solutions the 7200-s runs had at these
+times; with one thread, Gurobi's search does not depend on the time limit, so these are the results of separate runs
+with these time limits.
 
 ## How it works
 
@@ -122,9 +125,9 @@ o_j ≤ w_(1+d)j and the term −2λ·√n/√m·Σ_j o_j make switched-off rule
   classifier (inconsistency rate: in each group of examples with identical features, those whose label is not the most
   frequent one of the group), λ = 0.2 and switched-off rules are free.
 - **Warm start** (Sec. 7, `--warm_start_dropout D`): exactly r rules per class; the solver starts from RIPPER's rules, and a
-  random share D of the weights that RIPPER does not use is fixed to 0 (variable reduction). For this experiment the
-  paper used λ = 0.06 on all folds, r + max(1, ⌈0.2·r⌉) rules without warm start (row "No") and no fixed number of
-  rules for underfitting RIPPER; `run.sh` sets these options for `adult` and `waveform`.
+  random share D of the weights that RIPPER does not use is fixed to 0 (variable reduction). Regularization as above:
+  adult is noisy (λ = 0.2, switched-off rules free), waveform is not (λ = 0.06). The row "No" (no warm start,
+  `--exact_ripper_rules`, set by `run.sh … --cold_start`) also uses exactly r rules per class.
 - `basic`, `advanced`, `aggregated` and `sparse`: 20 rules for the positive class, no RIPPER.
 
 ### Functions of `milp_rule_learning.py`

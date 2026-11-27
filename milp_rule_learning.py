@@ -178,15 +178,16 @@ def ripper_rule_matrix(ripper, n_conditions, rules_per_class):
 
 
 def rules_per_class(ripper_counts, n_examples, n_features, binary, warm_start, extra_rules_ratio, ripper_fallback,
-                    ripper_train_acc, best_train_acc):
+                    ripper_train_acc, best_train_acc, exact=False):
     """Number of rules per class (Section 6.2), decided on the training data. With r = RIPPER's number of rules of a
     class (a class without RIPPER rules gets none):
-      - warm start, or fewer than EXACT_RIPPER_BELOW training examples: exactly r;
+      - warm start, exact (--exact_ripper_rules) or fewer than EXACT_RIPPER_BELOW training examples: exactly r;
       - binary data on which RIPPER underfits (ripper_fallback): FALLBACK_RULES, or FALLBACK_RULES_LARGE for more than
         FALLBACK_LARGE_ABOVE binary features (n_features, negations not counted);
       - otherwise r + max(1, ceil(extra_rules_ratio * r))."""
-    if warm_start or n_examples < EXACT_RIPPER_BELOW:
-        why = "warm start" if warm_start else f"{n_examples} < {EXACT_RIPPER_BELOW} examples"
+    if warm_start or exact or n_examples < EXACT_RIPPER_BELOW:
+        why = ("warm start" if warm_start else "--exact_ripper_rules" if exact
+               else f"{n_examples} < {EXACT_RIPPER_BELOW} examples")
         print(f"rules per class = RIPPER's ({why}): {ripper_counts}")
         return dict(ripper_counts)
     if ripper_fallback and binary:
@@ -526,13 +527,17 @@ def main():
                         help="training data are noisy if the share of examples that no classifier can classify "
                              "correctly (inconsistency rate) is above this (default 0.03)")
     parser.add_argument("--no_noise_rule", action="store_true",
-                        help="alpha on all data, switched-off rules are never free (the warm-start experiment)")
+                        help="alpha on all data, switched-off rules are never free (not used for the paper)")
     parser.add_argument("--n_rules", type=int, default=20,
                         help="basic / advanced / aggregated / sparse: number of rules (default 20)")
     parser.add_argument("--extra_rules_ratio", type=float, default=0.5,
                         help="milp: r + max(1, ceil(ratio * r)) rules for a class with r RIPPER rules (default 0.5)")
     parser.add_argument("--no_ripper_fallback", action="store_true",
                         help="milp: no fixed number of rules when RIPPER underfits binary data")
+    parser.add_argument("--exact_ripper_rules", action="store_true",
+                        help="milp: exactly RIPPER's number of rules per class also without warm start (no extra rules, "
+                             "no fixed number of rules for underfitting RIPPER): the row \"No\" of the warm-start "
+                             "experiment")
     parser.add_argument("--warm_start_dropout", type=float, default=None,
                         help="milp: start from RIPPER's rules; this share of the weights RIPPER does not use is fixed to "
                              "0 (variable reduction, e.g. 0.9); default: no warm start")
@@ -591,7 +596,8 @@ def main():
             print(f"RIPPER test accuracy: {result['ripper_test_accuracy']:.4f}")
             warm = args.warm_start_dropout is not None
             budget = rules_per_class(ripper_counts, n_examples, n_features, binary, warm, args.extra_rules_ratio,
-                                     not args.no_ripper_fallback, ripper_train_acc, n_consistent / n_examples)
+                                     not args.no_ripper_fallback, ripper_train_acc, n_consistent / n_examples,
+                                     exact=args.exact_ripper_rules)
             warm_start = W_ripper if warm else None
             fixed = warm_start_dropout_mask(W_ripper, args.warm_start_dropout) if warm else None
             # complementary feature pairs on binary data, direct sums on multiclass data

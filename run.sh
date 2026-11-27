@@ -11,8 +11,8 @@ set -euo pipefail
 #   multiclass  anneal (3600) balance-scale (300) cmc (7200) soybean (3600) vehicle (7200) vowel (7200)
 #   artificial  d01 ... d20: --model basic | advanced | aggregated | sparse (default sparse), --time_limit 120 or 300
 #               (default 300)
-#   warm start  adult, waveform: --time_limit 300 | 600 | 900 | 1800 | 3600 | 7200 (default 300) and
-#               --warm_start_dropout 0 | 0.5 | 0.7 | 0.9 (default 0), or --cold_start (adult, row "No")
+#   warm start  adult, waveform: --time_limit 300 | 600 | 900 | 1800 | 3600 | 7200, adult also 14400 (default 300),
+#               and --warm_start_dropout 0 | 0.3 | 0.5 | 0.7 | 0.9 (default 0), or --cold_start (adult, row "No")
 # --seeds N: the seeds 111 ... 110 + N (default 10); --jobs N: parallel runs, one core each (default: all cores).
 #
 # Results in results/<dataset>_<model>_<time limit>s[_dropout<D> | _cold]/: a log and a JSON file per fold and seed
@@ -68,11 +68,13 @@ case "$kind" in
     warm)
         [[ -z "$model" || "$model" == milp ]] || { echo "$dataset: only --model milp" >&2; exit 1; }
         model=milp
-        # settings of this experiment in the paper: alpha 0.06 on all folds, RIPPER's rules + 20 % without warm start
-        args="--model milp --no_noise_rule --extra_rules_ratio 0.2 --no_ripper_fallback"
+        # settings of this experiment in the paper: those of the comparison tables (on adult, which is noisy, alpha 0.2
+        # and free switched-off rules; waveform is not noisy) and exactly RIPPER's rules per class, with and without
+        # warm start
+        args="--model milp"
         if [[ $cold == 1 ]]; then
             [[ -z "$dropout" ]] || { echo "--cold_start and --warm_start_dropout exclude each other" >&2; exit 1; }
-            tag="_cold"
+            args="$args --exact_ripper_rules"; tag="_cold"
         else
             dropout="${dropout:-0}"; args="$args --warm_start_dropout $dropout"; tag="_dropout$dropout"
         fi ;;
