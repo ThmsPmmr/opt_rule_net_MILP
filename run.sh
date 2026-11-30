@@ -8,7 +8,7 @@ set -euo pipefail
 # DATASET (default time limit in seconds = the one of the paper):
 #   binary      breast (300) car-evaluation (300) kr-vs-kp (3600) monk-1 (30) monk-2 (300) monk-3 (300)
 #               mushroom (1800) tic-tac-toe (600) vote (120) compas (7200) sick (1200) titanic (3600)
-#   multiclass  anneal (3600) balance-scale (300) cmc (7200) soybean (3600) vehicle (7200) vowel (7200)
+#   multiclass  anneal (300) balance-scale (300) cmc (7200) soybean (3600) vehicle (7200) vowel (7200)
 #   artificial  d01 ... d20: --model basic | advanced | aggregated | sparse (default sparse), --time_limit 120 or 300
 #               (default 300)
 #   warm start  adult, waveform: --time_limit 300 | 600 | 900 | 1800 | 3600 | 7200, adult also 14400 (default 300),
@@ -45,8 +45,8 @@ case "$dataset" in
     mushroom)                                kind=binary;     limit=1800 ;;
     kr-vs-kp|titanic)                        kind=binary;     limit=3600 ;;
     compas)                                  kind=binary;     limit=7200 ;;
-    balance-scale)                           kind=multiclass; limit=300 ;;
-    anneal|soybean)                          kind=multiclass; limit=3600 ;;
+    anneal|balance-scale)                    kind=multiclass; limit=300 ;;
+    soybean)                                 kind=multiclass; limit=3600 ;;
     cmc|vehicle|vowel)                       kind=multiclass; limit=7200 ;;
     d0[1-9]|d1[0-9]|d20)                     kind=artificial; limit=300 ;;
     adult)                                   kind=warm;       limit=300; folder=data/binary/adult ;;
