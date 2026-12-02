@@ -1,9 +1,9 @@
-# Optimizing Sparse Boolean Rule Networks using MILP: code and data
+# Efficient Optimization of Sparse Boolean Rule Networks using Mixed Integer Linear Programming: code and data
 
 Supplementary material for
 
-> T. Pammer, J. Fürnkranz and M. Sinnl. *Optimizing Sparse Boolean Rule Networks using Mixed Integer Linear
-> Programming.* Transactions on Graph Data and Knowledge (TGDK), 2026.
+> T. Pammer, J. Fürnkranz and M. Sinnl. *Efficient Optimization of Sparse Boolean Rule Networks using Mixed Integer
+> Linear Programming.* Submitted to Transactions on Graph Data and Knowledge (TGDK).
 
 This repository contains our MILP approach (`Milp` in the tables of the paper) and the cross-validation folds of all
 datasets, so that every result of our approach in the paper can be reproduced. The compared algorithms (`Ripper`,
@@ -117,11 +117,11 @@ o_j ≤ w_(1+d)j and the term −2λ·√n/√m·Σ_j o_j make switched-off rule
 
 ### Settings of the paper (defaults of `milp_rule_learning.py`)
 
-- **Rules per class** (Sec. 6.2), decided per training fold from RIPPER's r rules for the class: fewer than 500 training
+- **Rules per class** (Sec. 5.2), decided per training fold from RIPPER's r rules for the class: fewer than 500 training
   examples → r; binary data on which RIPPER underfits (training accuracy more than 2 percentage points below the best
   possible one on consistent data, or at least 7.5 points below it on any data) → 20 rules, or 40 for more than 65
   binary features; otherwise r + max(1, ⌈0.5·r⌉). A class without a RIPPER rule gets no rule.
-- **Regularization** (Sec. 6.2): λ = 0.06. If more than 3 % of the training examples cannot be classified correctly by any
+- **Regularization** (Sec. 5.2): λ = 0.06. If more than 3 % of the training examples cannot be classified correctly by any
   classifier (inconsistency rate: in each group of examples with identical features, those whose label is not the most
   frequent one of the group), λ = 0.2 and switched-off rules are free.
 - **Warm start** (Sec. 7, `--warm_start_dropout D`): exactly r rules per class; the solver starts from RIPPER's rules, and a
@@ -183,10 +183,10 @@ Repeating a command skips the runs that have a JSON file already, so an interrup
 ## Citation
 
 ```bibtex
-@article{pammer2026sparse,
-  title   = {Optimizing Sparse Boolean Rule Networks using Mixed Integer Linear Programming},
+@unpublished{pammer2026sparse,
+  title   = {Efficient Optimization of Sparse Boolean Rule Networks using Mixed Integer Linear Programming},
   author  = {Pammer, Thomas and F{\"u}rnkranz, Johannes and Sinnl, Markus},
-  journal = {Transactions on Graph Data and Knowledge},
+  note    = {Submitted to Transactions on Graph Data and Knowledge},
   year    = {2026}
 }
 ```

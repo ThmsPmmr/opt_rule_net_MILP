@@ -116,7 +116,7 @@ def predict_decision_list(W, rule_class, class_order, X):
 def used_rules(W):
     """Indices of the distinct rules that are not switched off. A rule is switched off by the pair 'feature 0 and its
     negation' (it can never fire); identical rules count once."""
-    W = np.rint(np.asarray(W, dtype=float))
+    W = np.rint(np.asarray(W, dtype=float)).astype(int)   # as integers: Gurobi returns some zeros as -0.0
     half = W.shape[0] // 2
     used, seen = [], set()
     for j in range(W.shape[1]):
@@ -179,7 +179,7 @@ def ripper_rule_matrix(ripper, n_conditions, rules_per_class):
 
 def rules_per_class(ripper_counts, n_examples, n_features, binary, warm_start, extra_rules_ratio, ripper_fallback,
                     ripper_train_acc, best_train_acc, exact=False):
-    """Number of rules per class (Section 6.2), decided on the training data. With r = RIPPER's number of rules of a
+    """Number of rules per class (Section 5.2), decided on the training data. With r = RIPPER's number of rules of a
     class (a class without RIPPER rules gets none):
       - warm start, exact (--exact_ripper_rules) or fewer than EXACT_RIPPER_BELOW training examples: exactly r;
       - binary data on which RIPPER underfits (ripper_fallback): FALLBACK_RULES, or FALLBACK_RULES_LARGE for more than
